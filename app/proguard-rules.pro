@@ -1,0 +1,5 @@
+-keep class com.hyper120.app.IShell { *; }
+-keep class com.hyper120.app.IShell$** { *; }
+-keep class com.hyper120.app.shizuku.ShellService { *; }
+-keep class rikka.shizuku.** { *; }
+-dontwarn android.os.**
