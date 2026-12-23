@@ -11,8 +11,8 @@ android {
         applicationId = "com.hyper120.app"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     signingConfigs {
@@ -53,9 +53,6 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            excludes += "META-INF/*.version"
-            excludes += "kotlin/**"
-            excludes += "DebugProbesKt.bin"
         }
     }
 }

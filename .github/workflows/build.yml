@@ -34,26 +34,25 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/Hyper120-1.0.0.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/Hyper120-1.0.1.apk
           ls -lh dist/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hyper120-1.0.0-APK
-          path: dist/Hyper120-1.0.0.apk
+          name: Hyper120-1.0.1-APK
+          path: dist/Hyper120-1.0.1.apk
           retention-days: 30
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Hyper120 v1.0.0
+          tag_name: v1.0.1
+          name: Hyper120 v1.0.1
           body: |
-            ## Hyper120 v1.0.0
+            ## Hyper120 v1.0.1
             Ultra-lightweight 120 Hz refresh rate controller powered by Shizuku.
-            - Single **120 Hz All Apps** toggle (enforces `miui_refresh_rate`, `user_refresh_rate`, `min_refresh_rate`, `peak_refresh_rate` via Shizuku + persistent `KeepRefreshService`)
-            - Shizuku permission integration
-            - Battery restriction removal
-            - Auto Start (BootReceiver + Autostart settings shortcut)
-          files: dist/Hyper120-1.0.0.apk
+            - Fixed startup crash (Shizuku R8 keep rules, safe system bar setup, Material theme)
+            - Single **120 Hz All Apps** toggle
+            - Shizuku permission, battery restriction removal, and auto start
+          files: dist/Hyper120-1.0.1.apk

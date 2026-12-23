@@ -64,15 +64,34 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        isDarkTheme = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+        try {
+            isDarkTheme = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
 
-        configureSystemBars()
-        setContentView(buildContentView())
+            val err = Hyper120App.startupError
+            if (err != null) {
+                showErrorFallback(err)
+                return
+            }
 
-        ShizukuBridge.setStatusListener { renderState() }
-        RefreshRateEngine.setStateListener { renderState() }
-        renderState()
+            setContentView(buildContentView())
+            configureSystemBars()
+
+            ShizukuBridge.setStatusListener { renderState() }
+            RefreshRateEngine.setStateListener { renderState() }
+            renderState()
+        } catch (t: Throwable) {
+            showErrorFallback(t.stackTraceToString())
+        }
+    }
+
+    private fun showErrorFallback(message: String) {
+        val tv = TextView(this).apply {
+            text = message
+            setPadding(dp(20), dp(48), dp(20), dp(20))
+            setTextIsSelectable(true)
+        }
+        setContentView(ScrollView(this).apply { addView(tv) })
     }
 
     override fun onResume() {
@@ -91,26 +110,32 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun configureSystemBars() {
-        window.statusBarColor = bgColor
-        window.navigationBarColor = bgColor
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
-            window.insetsController?.let { controller ->
-                val flag = if (!isDarkTheme) {
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                } else {
-                    0
+        runCatching {
+            window.statusBarColor = bgColor
+            window.navigationBarColor = bgColor
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.setDecorFitsSystemWindows(false)
+                window.decorView.post {
+                    runCatching {
+                        window.insetsController?.let { controller ->
+                            val flag = if (!isDarkTheme) {
+                                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                            } else {
+                                0
+                            }
+                            controller.setSystemBarsAppearance(
+                                flag,
+                                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                            )
+                        }
+                    }
                 }
-                controller.setSystemBarsAppearance(
-                    flag,
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                )
+            } else if (!isDarkTheme) {
+                window.decorView.systemUiVisibility =
+                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
             }
-        } else if (!isDarkTheme) {
-            window.decorView.systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
     }
 
